@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
 <title>BCA Question Studio</title>
 <meta name="claude:search" content="A flip-book style question bank and question paper setter for the BCA programme of a Chennai arts and science college. Pick a semester and course, browse unit-wise 2, 5 and 10 mark questions, add your own, and generate semester or model test papers and question books. Funky purple, pink and yellow ebook look. Also called a question paper generator.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -717,7 +718,7 @@ function leftPaper(){
   '<h3 class="sub">Paper set</h3><div class="row">'+['A','B','C','D'].map(s=>'<button type="button" class="btn sm '+(cf.set===s?'pink':'ghost')+'" data-act="set" data-v="'+s+'">Set '+s+'</button>').join('')+'<button type="button" class="btn sm sky" data-act="shuffle">Shuffle &#127922;</button></div>'+
   (isP?'':'<label class="row small" style="margin-top:10px"><input type="checkbox" id="ptags"> Show unit tags next to questions</label>')+
   '<p class="muted small" style="margin:10px 0 0">Pinned questions in the bank are picked first. <b>'+store.pins.length+'</b> pinned.</p>'+
-  '<h3 class="sub">Take it with you</h3><div class="row"><button type="button" class="btn mint" data-act="copyPaper">Copy paper</button><button type="button" class="btn needdl" data-act="savePaper" hidden>Download file</button></div>'+
+  '<h3 class="sub">Take it with you</h3><div class="row"><button type="button" class="btn mint" data-act="copyPaper">Copy paper</button><button type="button" class="btn needdl" data-act="savePaper">Download file</button></div>'+
   '<p class="muted small" style="margin:8px 0 0">The downloaded file opens in any browser or Word. Use its Print button to save a PDF.</p>';
 }
 function syncPaperInputs(){
@@ -782,7 +783,7 @@ function leftBook(){
   '<h3 class="sub">Scope</h3><div class="row"><button type="button" class="btn sm '+(b.scope==='course'?'pink':'ghost')+'" data-act="scope" data-v="course">This course</button><button type="button" class="btn sm '+(b.scope==='sem'?'pink':'ghost')+'" data-act="scope" data-v="sem">Whole semester '+ROM[c.s-1]+'</button></div>'+
   '<label class="f" style="margin-top:12px">Course<select id="bcourse" style="width:100%">'+[1,2,3,4,5,6].map(s=>'<optgroup label="Semester '+ROM[s-1]+'">'+COURSES.filter(x=>x.s===s).map(x=>'<option value="'+x.c+'"'+(x.c===c.c?' selected':'')+'>'+esc(x.n)+' ('+x.c+')</option>').join('')+'</optgroup>').join('')+'</select></label>'+
   '<h3 class="sub">Include</h3><div class="row">'+[2,5,10].map(m=>'<label class="row" style="gap:4px"><input type="checkbox" data-act="bm" data-v="'+m+'"'+(b.m[m]?' checked':'')+'> '+m+' marks</label>').join('')+'</div>'+
-  '<h3 class="sub">Take it with you</h3><div class="row"><button type="button" class="btn mint" data-act="copyBook">Copy book</button><button type="button" class="btn needdl" data-act="saveBook" hidden>Download file</button></div>';
+  '<h3 class="sub">Take it with you</h3><div class="row"><button type="button" class="btn mint" data-act="copyBook">Copy book</button><button type="button" class="btn needdl" data-act="saveBook">Download file</button></div>';
 }
 function bookHTML(forDoc){
   const c=cur(),b=S.bk,list=b.scope==='sem'?COURSES.filter(x=>x.s===c.s):[c];
@@ -815,7 +816,9 @@ async function copyHtml(html){
   const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:0;top:0;width:80%;height:40%;z-index:99';document.body.appendChild(ta);ta.select();toast('Selected. Press Ctrl+C to copy.');ta.addEventListener('blur',()=>ta.remove());
 }
 async function saveFile(name,html){
-  try{await DL.save({filename:name,data:html});toast('Ready to save')}catch(e){toast(e&&e.code==='declined'?'Download cancelled':'Download is not available here. Use Copy.')}
+  if(DL){try{await DL.save({filename:name,data:html});toast('Ready to save');return}catch(e){if(e&&e.code==='declined'){toast('Download cancelled');return}}}
+  try{const bl=new Blob([html],{type:'text/html'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloading '+name)}
+  catch(e){toast('Download failed. Use Copy instead.')}
 }
 function paperHTMLForDoc(){const c=cur();return paperHTML(c,Object.assign({},S.cfg),S.P,false)}
 function fname(x){return x.replace(/[^A-Za-z0-9_-]+/g,'-').replace(/-+/g,'-')}
@@ -880,7 +883,7 @@ document.addEventListener('change',e=>{
   else if(id==='phours'){S.cfg.hours=+e.target.value;$('#R').innerHTML=rightPaper()}
   else if(id==='ptags'){S.cfg.tags=e.target.checked;$('#R').innerHTML=rightPaper()}
 });
-function syncDl(){document.querySelectorAll('.needdl').forEach(b=>b.hidden=!DL)}
+function syncDl(){}
 new MutationObserver(syncDl).observe(document.body,{childList:true,subtree:true});
 
 stats();applyRole();
