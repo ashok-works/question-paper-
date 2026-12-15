@@ -163,7 +163,7 @@ ol.qs .tx{min-width:0;overflow-wrap:anywhere}
 .ib:hover{background:var(--lem);color:#1b1340}
 .ib[aria-pressed="true"]{background:var(--pop);color:#1b1340}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input[type=text],input[type=number],select,textarea{background:var(--paper);border:3px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0;max-width:100%}
+input[type=text],input[type=password],input[type=number],select,textarea{background:var(--paper);border:3px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0;max-width:100%}
 textarea{width:100%;min-height:70px;resize:vertical}
 input[type=number]{width:64px}
 label.f{display:grid;gap:3px;font-weight:700;font-size:13px}
@@ -220,23 +220,67 @@ label.f{display:grid;gap:3px;font-weight:700;font-size:13px}
 #gate[hidden],#app[hidden]{display:none!important}
 #gate{min-height:100vh;display:grid;place-items:center;padding:24px 0}
 .gatebox{background:var(--paper);color:var(--ink);border:4px solid var(--line);border-radius:22px;box-shadow:10px 10px 0 var(--shade),18px 18px 0 var(--pop);padding:26px 24px 24px;width:min(440px,100%);display:grid;gap:14px}
-.gatebox .badge-logo{width:84px;height:84px;margin:0 auto}.gatebox .badge-logo img{width:72px}
-.gatebox h1{font-family:var(--f-d);font-weight:400;font-size:30px;line-height:1;margin:0;text-align:center}
+.gatebox{position:relative}.gatebox .badge-logo{position:absolute;top:-24px;left:-24px;width:58px;height:58px;z-index:2}.gatebox .badge-logo img{width:48px}
+.gatebox h1{font-family:var(--f-d);font-weight:400;font-size:clamp(20px,6.4vw,30px);line-height:1;margin:0;text-align:center;white-space:nowrap}
+.gatebox h1 .bca{font-weight:700}
 .gatebox h1 em{font-style:normal;color:var(--pop)}
 .gatebox .sub{margin:0;text-align:center;font-size:13px;color:var(--muted)}
 .gatebox label{display:grid;gap:4px;font-weight:700;font-size:13px}
 .gatebox input{width:100%;font-size:17px}
 .gatebox .btn{font-size:18px;padding:12px 18px;width:100%}
 .gatebox .gmsg{min-height:20px;margin:0;text-align:center;font-weight:700;color:#d6256e;font-size:14px}
+
+/* ---------- 3D funky login ---------- */
+#gate{position:relative;overflow:hidden;perspective:1100px}
+.gshape{position:absolute;border:4px solid var(--line);box-shadow:5px 5px 0 var(--shade);pointer-events:none;animation:gfloat 6s ease-in-out infinite}
+.gshape.s1{width:90px;height:90px;border-radius:50%;background:var(--lem);left:9%;top:14%}
+.gshape.s2{width:70px;height:70px;border-radius:18px;background:var(--mint);right:11%;top:20%;animation-delay:-2s;rotate:18deg}
+.gshape.s3{width:120px;height:120px;border-radius:50%;background:var(--pop);right:8%;bottom:10%;animation-delay:-4s}
+.gshape.s4{width:60px;height:60px;border-radius:14px;background:var(--sky);left:12%;bottom:14%;animation-delay:-1s;rotate:-14deg}
+@keyframes gfloat{0%,100%{translate:0 0;transform:rotateX(0) rotateY(0)}50%{translate:0 -22px;transform:rotateX(25deg) rotateY(25deg)}}
+.gatebox{transition:transform .15s ease-out;animation:gpop .8s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes gpop{from{transform:rotateX(-55deg) translateY(40px) scale(.85);opacity:0}to{transform:none;opacity:1}}
+.gatebox.shake{animation:gshake .5s}
+@keyframes gshake{20%{translate:-12px 0}40%{translate:10px 0}60%{translate:-8px 0}80%{translate:6px 0}}
+.mascot{--px:0px;--py:0px;position:relative;width:150px;height:150px;margin:2px auto -4px;animation:mbob 3.2s ease-in-out infinite}
+@keyframes mbob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.m-body{position:absolute;left:15px;top:6px;width:120px;height:120px;border-radius:50% 50% 46% 46%;border:4px solid var(--line);
+  background:radial-gradient(circle at 32% 26%,#9a8cff 0,#6a5bd6 38%,#4b3f9e 70%,#2e2575 100%);box-shadow:6px 7px 0 var(--shade),inset -8px -10px 0 rgba(27,19,64,.25);transform:rotateX(8deg) rotateY(-10deg)}
+.m-eye{position:absolute;top:34px;width:34px;height:40px;border-radius:50%;background:#fff;border:3px solid var(--line);overflow:hidden;box-shadow:inset 0 -4px 0 rgba(27,19,64,.12)}
+.m-eye.l{left:20px}.m-eye.r{right:20px}
+.m-eye .pupil{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink);transform:translate(var(--px),var(--py));transition:transform .12s ease-out}
+.m-eye .pupil::after{content:"";position:absolute;left:3px;top:3px;width:5px;height:5px;border-radius:50%;background:#fff}
+.m-eye .lid{position:absolute;inset:-2px;background:linear-gradient(#6a5bd6,#4b3f9e);border-bottom:3px solid var(--line);transform:translateY(-104%);transition:transform .22s cubic-bezier(.4,0,.2,1)}
+.m-cheek{position:absolute;top:70px;width:16px;height:9px;border-radius:50%;background:var(--pop);opacity:.75}.m-cheek.l{left:10px}.m-cheek.r{right:10px}
+.m-mouth{position:absolute;left:50%;top:82px;width:26px;height:13px;margin-left:-13px;border:3px solid var(--line);border-top:0;border-radius:0 0 26px 26px;transition:all .2s}
+.m-hand{position:absolute;top:118px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,var(--lem) 55%,#e8b900);border:4px solid var(--line);box-shadow:3px 4px 0 var(--shade);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.m-hand.l{left:24px}.m-hand.r{right:24px}
+.mascot[data-state=hide] .lid,.mascot[data-state=peek] .m-eye.l .lid{transform:none}
+.mascot[data-state=hide] .m-hand.l,.mascot[data-state=hide] .m-hand.r,.mascot[data-state=peek] .m-hand.l{transform:translateY(-78px)}
+.mascot[data-state=hide] .m-hand.l,.mascot[data-state=peek] .m-hand.l{transform:translate(8px,-78px) rotate(10deg)}
+.mascot[data-state=hide] .m-hand.r{transform:translate(-8px,-78px) rotate(-10deg)}
+.mascot[data-state=peek] .m-hand.r{transform:translate(-8px,-52px) rotate(-30deg)}
+.mascot[data-state=peek] .m-eye.r .lid{transform:translateY(-70%)}
+.mascot[data-state=wrong] .m-mouth{border:3px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;top:88px}
+.mascot[data-state=happy] .m-mouth{height:20px;background:#fff}
+.pwrow{display:flex;gap:8px;align-items:center}.pwrow input{flex:1}
+.gatebox .btn.sm{width:auto;font-size:13px;padding:6px 10px;flex:none}
+.cv .blob{animation:gfloat2 7s ease-in-out infinite}.cv .b2{animation-delay:-2.5s}.cv .b3{animation-delay:-4s}
+@keyframes gfloat2{0%,100%{translate:0 0}50%{translate:0 -16px}}
+.semgrid{perspective:900px}
+ol.qs li{transition:translate .12s,box-shadow .12s}ol.qs li:hover{translate:0 -2px;box-shadow:3px 4px 0 var(--shade)}
+@media (prefers-reduced-motion:reduce){.mascot,.gshape,.cv .blob,.gatebox{animation:none!important}}
 </style>
 
 <div id="gate">
+  <div class="gshape s1"></div><div class="gshape s2"></div><div class="gshape s3"></div><div class="gshape s4"></div>
   <form class="gatebox" id="gateForm" autocomplete="off">
     <div class="badge-logo"><img id="gateLogo" alt="College emblem"></div>
-    <h1>BCA Question <em>Studio</em></h1>
-    <p class="sub">DRBCCC Hindu College (Autonomous) &middot; Department of Computer Applications</p>
+    <div class="mascot" id="mascot" data-state="idle" aria-hidden="true"><div class="m-body"><div class="m-eye l"><i class="pupil"></i><b class="lid"></b></div><div class="m-eye r"><i class="pupil"></i><b class="lid"></b></div><div class="m-cheek l"></div><div class="m-cheek r"></div><div class="m-mouth"></div></div><div class="m-hand l"></div><div class="m-hand r"></div></div>
+    <h1><span class="bca">BCA</span> Question <em>Studio</em></h1>
+    <p class="sub">DRBCCC Hindu College (Autonomous)<br>Department of Computer Applications</p>
     <label>Login ID<input type="text" id="gid" placeholder="e.g. 26 BCA 12" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
-    <label>Password<input type="password" id="gpw" placeholder="Password" autocomplete="off"></label>
+    <label>Password<div class="pwrow"><input type="password" id="gpw" placeholder="Password" autocomplete="off"><button type="button" class="btn sm ghost" id="gshow" aria-pressed="false">Show</button></div></label>
     <button type="submit" class="btn pink">Login</button>
     <p class="gmsg" id="gmsg" role="alert"></p>
   </form>
@@ -597,14 +641,14 @@ function stats(){
 
 /* ---------- role: student / faculty ---------- */
 /* ---------- login: students (by year) and teachers ---------- */
-const TEACHER_ID='26BCATEACHERS',TEACHER_PW='BCA@2026';
+const TEACHER_ID='BCA2026',TEACHER_PW='2026';
 const YEARS={'26':{year:1,max:55},'25':{year:2,max:57},'24':{year:3,max:55}};
 const AUTH_KEY='drbccc-qb-auth';
 const norm=x=>String(x||'').replace(/\s+/g,'').toUpperCase();
 /* returns {id,role,year,maxSem,label} or null. Student password = Login ID. */
 function checkLogin(id,pw){
   const i=norm(id),p=norm(pw);
-  if(i===TEACHER_ID){return p===TEACHER_PW?{id:'26 BCA TEACHERS',role:'faculty',year:3,maxSem:6,label:'Staff'}:null}
+  if(i===TEACHER_ID){return p===TEACHER_PW?{id:'BCA2026',role:'faculty',year:3,maxSem:6,label:'Staff'}:null}
   const m=/^(26|25|24)BCA(\d{1,2})$/.exec(i);if(!m)return null;
   const y=YEARS[m[1]],n=+m[2];if(n<1||n>y.max||p!==i)return null;
   return {id:m[1]+' BCA '+n,role:'student',year:y.year,maxSem:y.year*2,label:m[1]+' BCA '+n};
@@ -635,7 +679,7 @@ function startSession(u){
 }
 function showGate(){
   $('#app').hidden=true;$('#gate').hidden=false;
-  $('#gid').value='';$('#gpw').value='';$('#gmsg').textContent='';$('#gid').focus();
+  $('#gid').value='';$('#gpw').value='';$('#gmsg').textContent='';$('#mascot').dataset.state='idle';$('#gid').focus();
 }
 function logout(){try{localStorage.removeItem(AUTH_KEY)}catch(e){}S.role='student';S.maxSem=2;S.uid='';showGate()}
 /* ---------- home ---------- */
@@ -963,9 +1007,37 @@ new MutationObserver(syncDl).observe(document.body,{childList:true,subtree:true}
 $('#gateLogo').src=document.querySelector('.bar .badge-logo img').src;
 $('#gateForm').addEventListener('submit',e=>{e.preventDefault();
   const u=checkLogin($('#gid').value,$('#gpw').value);
-  if(!u){$('#gmsg').textContent='Wrong login ID or password';return}
+  if(!u){$('#gmsg').textContent='Wrong login ID or password';window.mascotWrong&&window.mascotWrong();return}
   try{localStorage.setItem(AUTH_KEY,u.id)}catch(x){}
-  startSession(u)});
+  window.mascotHappy&&window.mascotHappy();setTimeout(()=>startSession(u),450)});
+
+/* ---------- funky login mascot ---------- */
+(function(){
+  const m=$('#mascot'),gid=$('#gid'),gpw=$('#gpw'),box=document.querySelector('.gatebox'),gate=$('#gate');
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const state=x=>m.dataset.state=x;
+  const look=(x,y)=>{m.style.setProperty('--px',x+'px');m.style.setProperty('--py',y+'px')};
+  let focus='';
+  document.addEventListener('mousemove',e=>{
+    if($('#gate').hidden)return;
+    if(!focus){const r=m.getBoundingClientRect();look(clamp((e.clientX-r.left-75)/30,-5,5),clamp((e.clientY-r.top-60)/30,-5,5))}
+    const g=gate.getBoundingClientRect();if(e.clientX<g.left||e.clientY<g.top)return;
+    const rx=((e.clientY-g.top)/g.height-.5)*-7,ry=((e.clientX-g.left)/g.width-.5)*9;
+    box.style.transform='rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg)';
+  });
+  gate.addEventListener('mouseleave',()=>{box.style.transform=''});
+  gid.addEventListener('focus',()=>{focus='id';state('idle');gid.dispatchEvent(new Event('input'))});
+  gid.addEventListener('input',()=>{look(clamp(-5+gid.value.length*.8,-5,5),4)});
+  gid.addEventListener('blur',()=>{focus=''});
+  gpw.addEventListener('focus',()=>{focus='pw';state($('#gshow').getAttribute('aria-pressed')==='true'?'peek':'hide');look(0,0)});
+  gpw.addEventListener('blur',()=>{focus='';state('idle')});
+  $('#gshow').addEventListener('mousedown',e=>e.preventDefault());
+  $('#gshow').addEventListener('click',()=>{const b=$('#gshow'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'Hide':'Show';gpw.type=on?'text':'password';
+    if(focus==='pw'||document.activeElement===gpw)state(on?'peek':'hide');gpw.focus()});
+  /* hooks used by the login handler */
+  window.mascotWrong=()=>{state('wrong');look(0,2);box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');setTimeout(()=>{if(m.dataset.state==='wrong')state('idle')},1400)};
+  window.mascotHappy=()=>state('happy');
+})();
 (function boot(){let u=null;try{const id=localStorage.getItem(AUTH_KEY);if(id)u=idOnly(id)}catch(e){}
   if(u)startSession(u);else showGate()})();
 try{window.claude&&claude.use&&claude.use('downloads').then(d=>{DL=d;syncDl()}).catch(()=>{})}catch(e){}
